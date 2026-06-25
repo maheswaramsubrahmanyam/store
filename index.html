@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShopName – Online Store</title>
+<style>
+  /* ── TOKENS ─────────────────────────────────────────────────── */
+  :root {
+    --brand:       #1a1a2e;
+    --accent:      #25d366;
+    --accent-dark: #128c7e;
+    --wa:          #25d366;
+    --wa-dark:     #1ebe5d;
+    --text:        #1a1a2e;
+    --muted:       #64748b;
+    --bg:          #f8fafc;
+    --card:        #ffffff;
+    --border:      #e2e8f0;
+    --danger:      #ef4444;
+    --radius:      12px;
+    --shadow:      0 2px 12px rgba(0,0,0,.08);
+    --shadow-lg:   0 8px 32px rgba(0,0,0,.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── UTILITY ─────────────────────────────────────────────────── */
+  .hidden { display: none !important; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary   { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: #2a2a4e; }
+  .btn-green     { background: var(--wa); color: #fff; }
+  .btn-green:hover { background: var(--wa-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(37,211,102,.4); }
+  .btn-outline   { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--brand); }
+  .btn-danger    { background: var(--danger); color: #fff; }
+  .btn-sm        { padding: 6px 14px; font-size: 12px; }
+
+  input, select, textarea {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 14px; color: var(--text);
+    background: #fff; transition: border-color .2s;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent-dark);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+
+  /* ── HEADER ──────────────────────────────────────────────────── */
+  #store-header {
+    background: var(--brand);
+    padding: 0 24px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; gap: 16px;
+    height: 64px;
+  }
+  #logo-img {
+    width: 42px; height: 42px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--accent);
+    display: none;
+  }
+  #logo-placeholder {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-weight: 800; font-size: 18px; color: #fff;
+    flex-shrink: 0;
+  }
+  #shop-name-display {
+    font-size: 20px; font-weight: 800; color: #fff;
+    letter-spacing: -.3px;
+  }
+  .header-search {
+    flex: 1; max-width: 360px; margin-left: auto;
+    position: relative;
+  }
+  .header-search input {
+    background: rgba(255,255,255,.12); border-color: transparent;
+    color: #fff; padding-left: 38px;
+  }
+  .header-search input::placeholder { color: rgba(255,255,255,.5); }
+  .header-search input:focus { background: rgba(255,255,255,.18); border-color: var(--accent); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,.5); pointer-events: none; font-size: 14px;
+  }
+  #admin-toggle-btn {
+    margin-left: 12px; font-size: 12px; padding: 7px 14px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    color: rgba(255,255,255,.7); border-radius: 6px; cursor: pointer;
+    transition: all .2s; white-space: nowrap;
+  }
+  #admin-toggle-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+  /* ── HERO BANNER ─────────────────────────────────────────────── */
+  #hero-banner {
+    background: linear-gradient(135deg, var(--brand) 0%, #16213e 60%, #0f3460 100%);
+    padding: 56px 24px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  #hero-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2325d366' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    pointer-events: none;
+  }
+  #banner-img-display {
+    position: absolute; inset: 0; object-fit: cover;
+    width: 100%; height: 100%; opacity: .22;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  #hero-title { font-size: 38px; font-weight: 900; color: #fff; letter-spacing: -.5px; }
+  #hero-subtitle { font-size: 16px; color: rgba(255,255,255,.65); margin-top: 10px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(37,211,102,.15); border: 1px solid rgba(37,211,102,.3);
+    color: var(--accent); border-radius: 20px; padding: 5px 14px;
+    font-size: 13px; font-weight: 600; margin-top: 16px;
+  }
+
+  /* ── CATEGORY TABS ───────────────────────────────────────────── */
+  #cat-bar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 24px; position: sticky; top: 64px; z-index: 90;
+  }
+  .cat-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; gap: 4px; overflow-x: auto; padding: 10px 0;
+    scrollbar-width: none;
+  }
+  .cat-inner::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0; padding: 7px 16px; border-radius: 20px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .2s; color: var(--muted);
+    white-space: nowrap;
+  }
+  .cat-chip:hover { border-color: var(--accent-dark); color: var(--accent-dark); }
+  .cat-chip.active {
+    background: var(--brand); color: #fff; border-color: var(--brand);
+  }
+
+  /* ── PRODUCT GRID ────────────────────────────────────────────── */
+  #store-main {
+    max-width: 1200px; margin: 0 auto;
+    padding: 32px 24px;
+  }
+  .section-heading {
+    font-size: 22px; font-weight: 800; color: var(--text);
+    margin-bottom: 20px;
+  }
+  #product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  /* ── PRODUCT CARD ────────────────────────────────────────────── */
+  .product-card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    transition: transform .25s, box-shadow .25s;
+    display: flex; flex-direction: column;
+    border: 1px solid var(--border);
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .product-img-wrap {
+    position: relative; aspect-ratio: 1; overflow: hidden;
+    background: #f1f5f9;
+  }
+  .product-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .4s;
+  }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+  .discount-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--danger); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .product-body {
+    padding: 14px 16px; flex: 1; display: flex; flex-direction: column;
+  }
+  .product-cat-tag {
+    font-size: 11px; font-weight: 700; color: var(--accent-dark);
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px;
+  }
+  .product-name {
+    font-size: 15px; font-weight: 700; line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .product-desc {
+    font-size: 12px; color: var(--muted); line-height: 1.5;
+    margin-bottom: 10px; flex: 1;
+  }
+  .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; }
+  .price-main { font-size: 18px; font-weight: 800; color: var(--text); }
+  .price-orig { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+  .wa-btn {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    background: var(--wa); color: #fff; border: none; border-radius: 8px;
+    padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: all .2s; width: 100%;
+  }
+  .wa-btn:hover { background: var(--wa-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,211,102,.35); }
+  .wa-btn svg { flex-shrink: 0; }
+
+  /* ── EMPTY STATE ─────────────────────────────────────────────── */
+  #empty-state {
+    text-align: center; padding: 80px 24px; color: var(--muted);
+    display: none;
+  }
+  #empty-state .emoji { font-size: 48px; }
+  #empty-state p { margin-top: 12px; font-size: 16px; }
+
+  /* ── FLOATING WA BUTTON ──────────────────────────────────────── */
+  #float-wa {
+    position: fixed; bottom: 24px; right: 24px; z-index: 200;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--wa); border: none; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(37,211,102,.5);
+    display: flex; align-items: center; justify-content: center;
+    animation: pulse 2.5s infinite;
+    transition: transform .2s;
+  }
+  #float-wa:hover { transform: scale(1.1); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 20px rgba(37,211,102,.5); }
+    50%       { box-shadow: 0 4px 32px rgba(37,211,102,.8); }
+  }
+
+  /* ── ORDER MODAL ─────────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .modal {
+    background: var(--card); border-radius: 16px;
+    width: 100%; max-width: 480px; max-height: 90vh;
+    overflow-y: auto; box-shadow: var(--shadow-lg);
+  }
+  .modal-header {
+    padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: #fff; z-index: 1;
+    border-radius: 16px 16px 0 0;
+  }
+  .modal-header h3 { font-size: 17px; font-weight: 800; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .modal-close:hover { background: var(--border); }
+  .modal-body { padding: 20px 24px; }
+  .modal-product-preview {
+    display: flex; gap: 14px; margin-bottom: 20px;
+    padding: 14px; background: var(--bg); border-radius: 10px;
+  }
+  .modal-product-preview img {
+    width: 70px; height: 70px; object-fit: cover;
+    border-radius: 8px; flex-shrink: 0;
+    background: var(--border);
+  }
+  .modal-product-preview .info { flex: 1; }
+  .modal-product-preview .name { font-weight: 700; font-size: 15px; }
+  .modal-product-preview .price { color: var(--accent-dark); font-weight: 800; font-size: 17px; margin-top: 4px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); }
+  .modal-footer .wa-btn { padding: 14px; font-size: 16px; border-radius: 10px; }
+
+  /* ══════════════════════════════════════════════════════════════
+     ADMIN PANEL
+  ══════════════════════════════════════════════════════════════ */
+  #admin-login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--brand); padding: 24px;
+  }
+  .login-card {
+    background: #fff; border-radius: 20px; padding: 40px 36px;
+    width: 100%; max-width: 380px; box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .login-card .logo-mark {
+    width: 64px; height: 64px; background: var(--accent);
+    border-radius: 16px; display: flex; align-items: center;
+    justify-content: center; margin: 0 auto 20px; font-size: 28px;
+  }
+  .login-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .login-form { display: flex; flex-direction: column; gap: 14px; text-align: left; }
+  .login-error { color: var(--danger); font-size: 13px; text-align: center; display: none; }
+
+  #admin-panel {
+    min-height: 100vh; background: #f1f5f9;
+  }
+  .admin-nav {
+    background: var(--brand); padding: 0 24px;
+    display: flex; align-items: center; gap: 16px; height: 60px;
+  }
+  .admin-nav-brand { color: #fff; font-weight: 800; font-size: 16px; flex: 1; }
+  .admin-nav-brand span { color: var(--accent); }
+  .admin-nav .btn-sm { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  .admin-nav .btn-sm:hover { background: rgba(255,255,255,.2); }
+
+  .admin-tabs {
+    background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; padding: 0 24px; gap: 0;
+  }
+  .admin-tab {
+    padding: 14px 20px; font-size: 14px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent;
+    transition: all .2s; white-space: nowrap;
+  }
+  .admin-tab:hover { color: var(--text); }
+  .admin-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+  .admin-content {
+    max-width: 1000px; margin: 0 auto; padding: 28px 24px;
+  }
+
+  /* Settings tab */
+  .settings-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .settings-card {
+    background: #fff; border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .settings-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+  .settings-card .form-group + .form-group { margin-top: 14px; }
+  .logo-preview-wrap {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: var(--bg); border: 2px dashed var(--border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer; margin: 0 auto 12px;
+    transition: border-color .2s;
+  }
+  .logo-preview-wrap:hover { border-color: var(--accent); }
+  .logo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .logo-preview-wrap span { font-size: 30px; }
+
+  /* Products tab */
+  .add-product-card {
+    background: #fff; border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow);
+    border: 1px solid var(--border); margin-bottom: 28px;
+  }
+  .add-product-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 18px; }
+  .product-form-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .product-form-grid .full { grid-column: 1 / -1; }
+  .product-form-grid .form-group { display: flex; flex-direction: column; gap: 5px; }
+
+  .img-upload-box {
+    border: 2px dashed var(--border); border-radius: 10px;
+    padding: 20px; text-align: center; cursor: pointer;
+    transition: all .2s; background: var(--bg);
+  }
+  .img-upload-box:hover { border-color: var(--accent); background: rgba(37,211,102,.04); }
+  .img-upload-box .icon { font-size: 28px; margin-bottom: 6px; }
+  .img-upload-box p { font-size: 13px; color: var(--muted); }
+  .img-preview { width: 100%; max-height: 160px; object-fit: contain; border-radius: 8px; display: none; }
+  .form-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+  /* Admin product list */
+  .admin-product-list { display: flex; flex-direction: column; gap: 12px; }
+  .admin-product-row {
+    background: #fff; border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: var(--shadow);
+  }
+  .admin-product-row img {
+    width: 60px; height: 60px; object-fit: cover; border-radius: 8px;
+    background: var(--bg); flex-shrink: 0;
+  }
+  .admin-product-info { flex: 1; min-width: 0; }
+  .admin-product-info .name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-product-info .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .admin-product-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  /* Edit modal */
+  .edit-form-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px;
+  }
+  .edit-form-grid .full { grid-column: 1 / -1; }
+  .edit-form-grid .form-group { display: flex; flex-direction: column; gap: 5px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: #1a1a2e; color: #fff; padding: 12px 22px;
+    border-radius: 8px; font-size: 14px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+    z-index: 9999; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .header-search { display: none; }
+    #product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .product-body { padding: 10px 12px; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .edit-form-grid { grid-template-columns: 1fr; }
+    #hero-title { font-size: 26px; }
+    .product-form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     STORE VIEW
+═══════════════════════════════════════════════════════ -->
+<div id="store-view">
+
+  <!-- Header -->
+  <header id="store-header">
+    <div class="header-inner">
+      <img id="logo-img" src="" alt="Logo"/>
+      <div id="logo-placeholder">S</div>
+      <span id="shop-name-display">ShopName</span>
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search products…"/>
+      </div>
+      <button id="admin-toggle-btn" onclick="showAdminLogin()">⚙ Admin</button>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="hero-banner">
+    <img id="banner-img-display" src="" alt="" style="display:none"/>
+    <div class="hero-content">
+      <h1 id="hero-title">Welcome to Our Store</h1>
+      <p id="hero-subtitle">Fresh products, best prices — order instantly on WhatsApp</p>
+      <div class="hero-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Order on WhatsApp — No signup needed
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Bar -->
+  <nav id="cat-bar">
+    <div class="cat-inner" id="cat-chips">
+      <div class="cat-chip active" data-cat="All" onclick="filterCat('All',this)">All</div>
+    </div>
+  </nav>
+
+  <!-- Products -->
+  <main id="store-main">
+    <h2 class="section-heading" id="section-label">All Products</h2>
+    <div id="product-grid"></div>
+    <div id="empty-state">
+      <div class="emoji">🛍️</div>
+      <p>No products found. Try a different search or category.</p>
+    </div>
+  </main>
+
+  <!-- Floating WA Button -->
+  <button id="float-wa" onclick="openFloatWA()" title="Chat on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ORDER MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="order-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Complete Your Order</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-product-preview">
+        <img id="modal-product-img" src="" alt=""/>
+        <div class="info">
+          <div class="name" id="modal-product-name">Product Name</div>
+          <div class="price" id="modal-product-price">₹0</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Quantity *</label>
+          <input type="number" id="order-qty" min="1" value="1" placeholder="1"/>
+        </div>
+        <div class="form-group">
+          <label>Color (if any)</label>
+          <input type="text" id="order-color" placeholder="e.g. Red"/>
+        </div>
+        <div class="form-group full">
+          <label>Size (if any)</label>
+          <input type="text" id="order-size" placeholder="e.g. M / 42 / 500ml"/>
+        </div>
+        <div class="form-group">
+          <label>Your Name *</label>
+          <input type="text" id="order-name" placeholder="Full name"/>
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="order-phone" placeholder="10-digit number"/>
+        </div>
+        <div class="form-group full">
+          <label>Delivery Address *</label>
+          <textarea id="order-address" placeholder="Door no, Street, Area…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Pincode *</label>
+          <input type="text" id="order-pincode" placeholder="6-digit pincode"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="wa-btn" onclick="sendToWhatsApp()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send Order on WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ADMIN LOGIN
+═══════════════════════════════════════════════════════ -->
+<div id="admin-login-screen" class="hidden">
+  <div class="login-card">
+    <div class="logo-mark">🛒</div>
+    <h2>Admin Login</h2>
+    <p>Sign in to manage your store</p>
+    <div class="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="admin"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="password" onkeydown="if(event.key==='Enter') doLogin()"/>
+      </div>
+      <p class="login-error" id="login-error">❌ Wrong username or password</p>
+      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;padding:13px;">Login →</button>
+      <button class="btn btn-outline" onclick="showStore()" style="width:100%;justify-content:center;">← Back to Store</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ADMIN PANEL
+═══════════════════════════════════════════════════════ -->
+<div id="admin-panel" class="hidden">
+  <nav class="admin-nav">
+    <div class="admin-nav-brand">🛒 <span>Store</span> Admin</div>
+    <button class="btn btn-sm" onclick="showStore()">👁 View Store</button>
+    <button class="btn btn-sm btn-danger" onclick="adminLogout()" style="background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.3);">Logout</button>
+  </nav>
+  <div class="admin-tabs">
+    <div class="admin-tab active" id="tab-products" onclick="switchTab('products')">📦 Products</div>
+    <div class="admin-tab" id="tab-settings" onclick="switchTab('settings')">⚙️ Settings</div>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div id="content-products" class="admin-content">
+    <!-- Add Product -->
+    <div class="add-product-card">
+      <h3>➕ Add New Product</h3>
+      <div class="product-form-grid">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="new-name" placeholder="e.g. Cotton Kurta"/>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <input type="text" id="new-cat" placeholder="e.g. Women"/>
+        </div>
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="new-price" placeholder="599"/>
+        </div>
+        <div class="form-group">
+          <label>Original Price (₹) — optional</label>
+          <input type="number" id="new-orig-price" placeholder="799"/>
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="new-desc" placeholder="Brief product description…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Product Image</label>
+          <div class="img-upload-box" onclick="document.getElementById('new-img-input').click()">
+            <div class="icon">📷</div>
+            <p>Click to upload image</p>
+            <img id="new-img-preview" class="img-preview"/>
+          </div>
+          <input type="file" id="new-img-input" accept="image/*" class="hidden" onchange="previewImg(this,'new-img-preview')"/>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+        <button class="btn btn-outline" onclick="clearNewForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Product List -->
+    <h3 style="font-size:16px;font-weight:800;margin-bottom:14px;">Current Products (<span id="product-count">0</span>)</h3>
+    <div class="admin-product-list" id="admin-product-list"></div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="content-settings" class="admin-content hidden">
+    <div class="settings-grid">
+      <!-- Shop Info -->
+      <div class="settings-card">
+        <h3>🏪 Shop Info</h3>
+        <div class="form-group"><label>Shop Name</label><input type="text" id="set-shop-name" placeholder="My Shop"/></div>
+        <div class="form-group" style="margin-top:14px;"><label>Tagline</label><input type="text" id="set-tagline" placeholder="Best prices in town"/></div>
+        <div class="form-group" style="margin-top:14px;"><label>WhatsApp Number (with country code)</label><input type="text" id="set-wa-num" placeholder="919876543210"/></div>
+        <button class="btn btn-primary" style="margin-top:18px;" onclick="saveSettings()">Save Changes</button>
+      </div>
+
+      <!-- Logo -->
+      <div class="settings-card" style="text-align:center;">
+        <h3>🖼 Logo</h3>
+        <div class="logo-preview-wrap" onclick="document.getElementById('logo-input').click()">
+          <img id="logo-preview-admin" src="" alt="" style="display:none"/>
+          <span id="logo-placeholder-admin">🏪</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Click to change logo</p>
+        <input type="file" id="logo-input" accept="image/*" class="hidden" onchange="uploadLogo(this)"/>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('logo-input').click()">Upload Logo</button>
+      </div>
+
+      <!-- Banner -->
+      <div class="settings-card" style="grid-column:1/-1;">
+        <h3>🎨 Banner Image</h3>
+        <div class="img-upload-box" onclick="document.getElementById('banner-input').click()" style="max-height:140px;overflow:hidden;">
+          <img id="banner-preview" class="img-preview" style="max-height:100px;"/>
+          <div id="banner-placeholder">
+            <div class="icon">🖼</div>
+            <p>Click to upload banner image</p>
+          </div>
+        </div>
+        <input type="file" id="banner-input" accept="image/*" class="hidden" onchange="uploadBanner(this)"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal-overlay hidden" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Edit Product</h3>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id"/>
+      <div class="edit-form-grid">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="edit-name"/>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <input type="text" id="edit-cat"/>
+        </div>
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="edit-price"/>
+        </div>
+        <div class="form-group">
+          <label>Original Price (₹)</label>
+          <input type="number" id="edit-orig-price"/>
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="edit-desc"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Product Image</label>
+          <div class="img-upload-box" onclick="document.getElementById('edit-img-input').click()">
+            <img id="edit-img-preview" class="img-preview"/>
+            <div id="edit-img-placeholder"><div class="icon">📷</div><p>Click to change image</p></div>
+          </div>
+          <input type="file" id="edit-img-input" accept="image/*" class="hidden" onchange="previewImg(this,'edit-img-preview','edit-img-placeholder')"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary" onclick="saveEdit()" style="flex:1;justify-content:center;">Save Changes</button>
+        <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+let state = loadState();
+let currentProduct = null;
+let activeCategory = 'All';
+let editProductImg = null;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('wa_store_state');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return {
+    shopName: 'My Shop',
+    tagline: 'Fresh products, best prices — order instantly on WhatsApp',
+    waNumber: '919999999999',
+    logo: null,
+    banner: null,
+    products: [
+      { id: 1, name: 'Cotton Kurta', category: 'Women', price: 599, origPrice: 799, desc: 'Premium cotton fabric, comfortable daily wear. Available in multiple colors.', img: '' },
+      { id: 2, name: 'Men\'s Shirt', category: 'Men', price: 449, origPrice: 599, desc: 'Formal cotton shirt, slim fit. Perfect for office and casual outings.', img: '' },
+      { id: 3, name: 'Kids T-Shirt', category: 'Kids', price: 199, origPrice: 299, desc: 'Soft fabric, colorful design. Easy to wash and long-lasting.', img: '' },
+      { id: 4, name: 'Wireless Earbuds', category: 'Electronics', price: 1299, origPrice: 1999, desc: 'True wireless, 20hr battery, noise isolation. Compatible with all devices.', img: '' },
+    ]
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem('wa_store_state', JSON.stringify(state)); } catch(e) {}
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+window.onload = function() {
+  applySettings();
+  renderStore();
+  document.getElementById('search-input').addEventListener('input', e => {
+    renderProducts(e.target.value, activeCategory);
+  });
+};
+
+function applySettings() {
+  document.title = state.shopName + ' – Online Store';
+  document.getElementById('shop-name-display').textContent = state.shopName;
+  document.getElementById('hero-title').textContent = 'Welcome to ' + state.shopName;
+  document.getElementById('hero-subtitle').textContent = state.tagline;
+  document.getElementById('logo-placeholder').textContent = state.shopName.charAt(0).toUpperCase();
+  if (state.logo) {
+    document.getElementById('logo-img').src = state.logo;
+    document.getElementById('logo-img').style.display = 'block';
+    document.getElementById('logo-placeholder').style.display = 'none';
+  }
+  if (state.banner) {
+    const bi = document.getElementById('banner-img-display');
+    bi.src = state.banner; bi.style.display = 'block';
+  }
+}
+
+// ── RENDER STORE ───────────────────────────────────────────────
+function renderStore() {
+  renderCategories();
+  renderProducts('', 'All');
+}
+
+function renderCategories() {
+  const cats = ['All', ...new Set(state.products.map(p => p.category).filter(Boolean))];
+  const bar = document.getElementById('cat-chips');
+  bar.innerHTML = '';
+  cats.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'cat-chip' + (c === activeCategory ? ' active' : '');
+    d.dataset.cat = c;
+    d.textContent = c;
+    d.onclick = () => filterCat(c, d);
+    bar.appendChild(d);
+  });
+}
+
+function filterCat(cat, el) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('section-label').textContent = cat === 'All' ? 'All Products' : cat;
+  renderProducts(document.getElementById('search-input').value, cat);
+}
+
+function renderProducts(search, cat) {
+  let products = state.products;
+  if (cat && cat !== 'All') products = products.filter(p => p.category === cat);
+  if (search) {
+    const q = search.toLowerCase();
+    products = products.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      (p.desc || '').toLowerCase().includes(q) ||
+      (p.category || '').toLowerCase().includes(q)
+    );
+  }
+  const grid = document.getElementById('product-grid');
+  const empty = document.getElementById('empty-state');
+  if (!products.length) {
+    grid.innerHTML = ''; empty.style.display = 'block'; return;
+  }
+  empty.style.display = 'none';
+  grid.innerHTML = products.map(p => productCardHTML(p)).join('');
+}
+
+function productCardHTML(p) {
+  const disc = p.origPrice && p.origPrice > p.price
+    ? Math.round((1 - p.price / p.origPrice) * 100) : 0;
+  const imgSrc = p.img || `https://placehold.co/400x400/e2e8f0/64748b?text=${encodeURIComponent(p.name.slice(0,10))}`;
+  return `
+  <div class="product-card">
+    <div class="product-img-wrap">
+      <img src="${imgSrc}" alt="${p.name}" loading="lazy"/>
+      ${disc ? `<div class="discount-badge">${disc}% OFF</div>` : ''}
+    </div>
+    <div class="product-body">
+      <div class="product-cat-tag">${p.category || ''}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-desc">${p.desc || ''}</div>
+      <div class="price-row">
+        <span class="price-main">₹${p.price.toLocaleString('en-IN')}</span>
+        ${p.origPrice ? `<span class="price-orig">₹${p.origPrice.toLocaleString('en-IN')}</span>` : ''}
+      </div>
+      <button class="wa-btn" onclick="openOrderModal(${p.id})">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Buy on WhatsApp
+      </button>
+    </div>
+  </div>`;
+}
+
+// ── ORDER MODAL ────────────────────────────────────────────────
+function openOrderModal(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  currentProduct = p;
+  const imgSrc = p.img || `https://placehold.co/400x400/e2e8f0/64748b?text=${encodeURIComponent(p.name.slice(0,10))}`;
+  document.getElementById('modal-product-img').src = imgSrc;
+  document.getElementById('modal-product-name').textContent = p.name;
+  document.getElementById('modal-product-price').textContent = '₹' + p.price.toLocaleString('en-IN');
+  ['order-qty','order-color','order-size','order-name','order-phone','order-address','order-pincode']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = id === 'order-qty' ? '1' : ''; });
+  document.getElementById('order-modal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('order-modal').classList.add('hidden'); }
+
+function sendToWhatsApp() {
+  if (!currentProduct) return;
+  const qty     = document.getElementById('order-qty').value.trim() || '1';
+  const color   = document.getElementById('order-color').value.trim();
+  const size    = document.getElementById('order-size').value.trim();
+  const name    = document.getElementById('order-name').value.trim();
+  const phone   = document.getElementById('order-phone').value.trim();
+  const address = document.getElementById('order-address').value.trim();
+  const pincode = document.getElementById('order-pincode').value.trim();
+  if (!name || !phone || !address || !pincode) {
+    showToast('⚠️ Please fill Name, Phone, Address & Pincode'); return;
+  }
+  const productLink = window.location.href.split('?')[0] + '?product=' + currentProduct.id;
+  const msg = `Hello! 👋 I'd like to place an order.
+
+🛍️ *Product:* ${currentProduct.name}
+💰 *Price:* ₹${currentProduct.price.toLocaleString('en-IN')}
+🔗 *Product Link:* ${productLink}
+
+📦 *Order Details:*
+• Quantity: ${qty}
+• Color: ${color || 'N/A'}
+• Size: ${size || 'N/A'}
+
+👤 *My Details:*
+• Name: ${name}
+• Phone: ${phone}
+• Address: ${address}
+• Pincode: ${pincode}
+
+Please confirm my order. Thank you! 🙏`;
+
+  const waNum = state.waNumber.replace(/\D/g, '');
+  const url = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+  closeModal();
+}
+
+function openFloatWA() {
+  const waNum = state.waNumber.replace(/\D/g, '');
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent('Hello! I visited your online store and I have a question.')}`, '_blank');
+}
+
+// ── ADMIN LOGIN ────────────────────────────────────────────────
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'shop@2024';
+
+function showAdminLogin() {
+  document.getElementById('store-view').classList.add('hidden');
+  document.getElementById('admin-panel').classList.add('hidden');
+  document.getElementById('admin-login-screen').classList.remove('hidden');
+}
+function showStore() {
+  document.getElementById('store-view').classList.remove('hidden');
+  document.getElementById('admin-panel').classList.add('hidden');
+  document.getElementById('admin-login-screen').classList.add('hidden');
+}
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    document.getElementById('admin-login-screen').classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+    loadAdminUI();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    setTimeout(() => document.getElementById('login-error').style.display = 'none', 3000);
+  }
+}
+function adminLogout() {
+  document.getElementById('admin-panel').classList.add('hidden');
+  showStore();
+}
+
+// ── ADMIN UI ───────────────────────────────────────────────────
+function switchTab(tab) {
+  ['products','settings'].forEach(t => {
+    document.getElementById('content-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function loadAdminUI() {
+  // Settings
+  document.getElementById('set-shop-name').value = state.shopName;
+  document.getElementById('set-tagline').value = state.tagline;
+  document.getElementById('set-wa-num').value = state.waNumber;
+  // Logo
+  if (state.logo) {
+    document.getElementById('logo-preview-admin').src = state.logo;
+    document.getElementById('logo-preview-admin').style.display = 'block';
+    document.getElementById('logo-placeholder-admin').style.display = 'none';
+  }
+  // Banner
+  if (state.banner) {
+    const bp = document.getElementById('banner-preview');
+    bp.src = state.banner; bp.style.display = 'block';
+    document.getElementById('banner-placeholder').style.display = 'none';
+  }
+  renderAdminProducts();
+}
+
+function saveSettings() {
+  state.shopName = document.getElementById('set-shop-name').value.trim() || state.shopName;
+  state.tagline  = document.getElementById('set-tagline').value.trim() || state.tagline;
+  state.waNumber = document.getElementById('set-wa-num').value.trim() || state.waNumber;
+  saveState(); applySettings();
+  showToast('✅ Settings saved!');
+}
+
+function uploadLogo(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.logo = e.target.result;
+    saveState();
+    document.getElementById('logo-preview-admin').src = e.target.result;
+    document.getElementById('logo-preview-admin').style.display = 'block';
+    document.getElementById('logo-placeholder-admin').style.display = 'none';
+    applySettings(); showToast('✅ Logo updated!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function uploadBanner(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.banner = e.target.result;
+    saveState();
+    const bp = document.getElementById('banner-preview');
+    bp.src = e.target.result; bp.style.display = 'block';
+    document.getElementById('banner-placeholder').style.display = 'none';
+    applySettings(); showToast('✅ Banner updated!');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── PRODUCT CRUD ───────────────────────────────────────────────
+function previewImg(input, previewId, placeholderId) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(previewId);
+    img.src = e.target.result; img.style.display = 'block';
+    if (placeholderId) {
+      const ph = document.getElementById(placeholderId);
+      if (ph) ph.style.display = 'none';
+    }
+    if (previewId === 'edit-img-preview') editProductImg = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addProduct() {
+  const name  = document.getElementById('new-name').value.trim();
+  const cat   = document.getElementById('new-cat').value.trim();
+  const price = parseFloat(document.getElementById('new-price').value);
+  const orig  = parseFloat(document.getElementById('new-orig-price').value) || null;
+  const desc  = document.getElementById('new-desc').value.trim();
+  const imgEl = document.getElementById('new-img-preview');
+  const img   = imgEl.style.display !== 'none' ? imgEl.src : '';
+  if (!name || !cat || !price) { showToast('⚠️ Name, Category & Price required'); return; }
+  const id = Date.now();
+  state.products.push({ id, name, category: cat, price, origPrice: orig, desc, img });
+  saveState(); renderAdminProducts(); renderStore();
+  clearNewForm(); showToast('✅ Product added!');
+}
+
+function clearNewForm() {
+  ['new-name','new-cat','new-price','new-orig-price','new-desc'].forEach(id => document.getElementById(id).value = '');
+  const pr = document.getElementById('new-img-preview');
+  pr.src = ''; pr.style.display = 'none';
+  document.getElementById('new-img-input').value = '';
+}
+
+function renderAdminProducts() {
+  document.getElementById('product-count').textContent = state.products.length;
+  const list = document.getElementById('admin-product-list');
+  if (!state.products.length) { list.innerHTML = '<p style="color:var(--muted);font-size:14px;">No products yet. Add one above.</p>'; return; }
+  list.innerHTML = state.products.map(p => `
+  <div class="admin-product-row">
+    <img src="${p.img || `https://placehold.co/120x120/e2e8f0/64748b?text=${encodeURIComponent(p.name.slice(0,5))}`}" alt="${p.name}"/>
+    <div class="admin-product-info">
+      <div class="name">${p.name}</div>
+      <div class="meta">${p.category} · ₹${p.price.toLocaleString('en-IN')}${p.origPrice ? ' <s style="opacity:.5">₹' + p.origPrice + '</s>' : ''}</div>
+    </div>
+    <div class="admin-product-actions">
+      <button class="btn btn-outline btn-sm" onclick="openEdit(${p.id})">✏️ Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑</button>
+    </div>
+  </div>`).join('');
+}
+
+function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  state.products = state.products.filter(p => p.id !== id);
+  saveState(); renderAdminProducts(); renderStore();
+  showToast('🗑 Product deleted');
+}
+
+function openEdit(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-name').value = p.name;
+  document.getElementById('edit-cat').value = p.category;
+  document.getElementById('edit-price').value = p.price;
+  document.getElementById('edit-orig-price').value = p.origPrice || '';
+  document.getElementById('edit-desc').value = p.desc || '';
+  editProductImg = p.img || null;
+  const pr = document.getElementById('edit-img-preview');
+  const ph = document.getElementById('edit-img-placeholder');
+  if (p.img) { pr.src = p.img; pr.style.display = 'block'; ph.style.display = 'none'; }
+  else { pr.src = ''; pr.style.display = 'none'; ph.style.display = 'block'; }
+  document.getElementById('edit-img-input').value = '';
+  document.getElementById('edit-modal').classList.remove('hidden');
+}
+
+function saveEdit() {
+  const id    = parseInt(document.getElementById('edit-id').value);
+  const name  = document.getElementById('edit-name').value.trim();
+  const cat   = document.getElementById('edit-cat').value.trim();
+  const price = parseFloat(document.getElementById('edit-price').value);
+  const orig  = parseFloat(document.getElementById('edit-orig-price').value) || null;
+  const desc  = document.getElementById('edit-desc').value.trim();
+  if (!name || !cat || !price) { showToast('⚠️ Name, Category & Price required'); return; }
+  const idx = state.products.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  state.products[idx] = { ...state.products[idx], name, category: cat, price, origPrice: orig, desc, img: editProductImg || state.products[idx].img };
+  saveState(); renderAdminProducts(); renderStore();
+  closeEditModal(); showToast('✅ Product updated!');
+}
+
+function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); editProductImg = null; }
+
+// ── TOAST ──────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── CLOSE MODALS ON BG CLICK ───────────────────────────────────
+document.getElementById('order-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('edit-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditModal(); });
+</script>
+</body>
+</html>
